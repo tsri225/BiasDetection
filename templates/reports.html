@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Saved Reports{% endblock %}
+{% block content %}
+
+<div class="card premium-card">
+    <div class="card-header">
+        <h2><i class="fas fa-folder-open"></i> Saved Reports</h2>
+        <p>View, download, and delete your saved fairness analysis reports.</p>
+    </div>
+
+    {% if reports and reports|length > 0 %}
+    <div class="report-list">
+        {% for report in reports %}
+        <div class="report-item">
+            <div class="report-meta">
+                <h3>{{ model_labels.get(report.model_type, report.model_type) }}</h3>
+                <p><strong>Target:</strong> {{ report.target_column }}</p>
+                <p><strong>Demographics:</strong> {{ report.demographic_columns|join(', ') }}</p>
+                <p><strong>Created:</strong> {{ report.created_at_display }}</p>
+                <p><strong>Assessment:</strong> {{ report.fairness_metrics.get('overall_score_label', '-') }}</p>
+            </div>
+
+            <div class="report-side">
+                <div class="report-score">{{ "%.1f"|format(report.fairness_metrics.get('overall_fairness_score', 0)) }}</div>
+                <div class="report-score-label">Fairness Score</div>
+
+                <div class="report-actions">
+                    <a class="btn-secondary" href="/report/{{ report._id }}">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                    <a class="btn-primary" href="/api/reports/{{ report._id }}/download-pdf">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </a>
+                    <button class="btn-danger" onclick="deleteReport('{{ report._id }}')">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon"><i class="fas fa-folder-open"></i></div>
+        <h3>No Reports Yet</h3>
+        <p>You have not saved any reports yet.</p>
+        <a href="/step1" class="btn-primary btn-large">
+            <i class="fas fa-plus"></i> Start New Analysis
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

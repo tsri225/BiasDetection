@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ML Bias Detector{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">
+                <span class="logo-icon"><i class="fas fa-scale-balanced"></i></span>
+                <div>
+                    <span class="logo-title">ML Bias Detector</span>
+                    <small class="logo-sub">Fairness Analysis Platform</small>
+                </div>
+            </a>
+
+            <div class="header-right">
+                <div class="header-nav">
+                    {% if user %}
+                    <a href="/step1" class="btn-reset"><i class="fas fa-upload"></i><span>New Analysis</span></a>
+                    <a href="/reports" class="btn-secondary"><i class="fas fa-folder-open"></i><span>Reports</span></a>
+                    <a href="/logout" class="btn-primary"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                    {% else %}
+                    <a href="/signin" class="btn-secondary"><i class="fas fa-sign-in-alt"></i><span>Sign In</span></a>
+                    <a href="/signup" class="btn-primary"><i class="fas fa-user-plus"></i><span>Sign Up</span></a>
+                    {% endif %}
+                </div>
+
+                {% if user %}
+                <div class="header-user">
+                    <i class="fas fa-user-circle"></i>
+                    <span>{{ user.name }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-card">
+            <div class="spinner"></div>
+            <p id="loading-text">Processing...</p>
+            <small>Please wait while your request is being processed.</small>
+            <div class="loading-bar">
+                <div class="loading-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

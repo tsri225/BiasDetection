@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Bias Detection - Upload Dataset</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-balance-scale"></i>
+                <h1>ML Bias Detector</h1>
+            </div>
+            <div class="header-actions">
+                <a class="btn-reset" href="/reports"><i class="fas fa-folder-open"></i> Reports</a>
+                <a class="btn-reset" href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                <button class="btn-reset" onclick="resetSystem()"><i class="fas fa-redo"></i> Reset</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="container">
+            <div class="progress-steps" id="progress-steps">
+                <div class="step active clickable" data-step="1" onclick="goToStep(1)">
+                    <div class="step-number">1</div>
+                    <div class="step-text">Upload Dataset</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step clickable" data-step="2" onclick="goToStep(2)">
+                    <div class="step-number">2</div>
+                    <div class="step-text">Configure</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step clickable" data-step="3" onclick="goToStep(3)">
+                    <div class="step-number">3</div>
+                    <div class="step-text">Train Model</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step clickable" data-step="4" onclick="goToStep(4)">
+                    <div class="step-number">4</div>
+                    <div class="step-text">Analyze Bias</div>
+                </div>
+            </div>
+
+            <section class="card" id="upload-section">
+                <div class="card-header">
+                    <h2><i class="fas fa-upload"></i> Step 1: Upload Your Dataset</h2>
+                    <p>Upload a CSV file containing your dataset for bias analysis</p>
+                </div>
+                <div class="card-body">
+                    <div class="upload-area" id="upload-area">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Drag & Drop CSV File Here</h3>
+                        <p>or</p>
+                        <label for="file-input" class="btn-primary">
+                            <i class="fas fa-folder-open"></i> Browse Files
+                        </label>
+                        <input type="file" id="file-input" accept=".csv" hidden>
+                        <p class="file-info">Maximum file size: 16MB</p>
+                    </div>
+
+                    <div id="dataset-info" style="display: none;">
+                        <div class="info-grid">
+                            <div class="info-card">
+                                <i class="fas fa-table"></i>
+                                <h4>Total Rows</h4>
+                                <p id="total-rows">-</p>
+                            </div>
+                            <div class="info-card">
+                                <i class="fas fa-columns"></i>
+                                <h4>Total Columns</h4>
+                                <p id="total-columns">-</p>
+                            </div>
+                            <div class="info-card">
+                                <i class="fas fa-hashtag"></i>
+                                <h4>Numeric Columns</h4>
+                                <p id="numeric-columns">-</p>
+                            </div>
+                            <div class="info-card">
+                                <i class="fas fa-tags"></i>
+                                <h4>Categorical Columns</h4>
+                                <p id="categorical-columns">-</p>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <h3>Dataset Preview</h3>
+                            <div id="preview-table"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card" id="configure-section" style="display: none;">
+                <div class="action-row">
+                    <button class="btn-secondary" onclick="goToStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+                </div>
+                <div class="card-header">
+                    <h2><i class="fas fa-cog"></i> Step 2: Configure Analysis</h2>
+                    <p>Select target column and demographic attributes for bias detection</p>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="target-column">
+                            <i class="fas fa-bullseye"></i> Target Column (Prediction Variable)
+                        </label>
+                        <select id="target-column" class="form-control">
+                            <option value="">-- Select Target Column --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-users"></i> Demographic Columns (For Bias Analysis)
+                        </label>
+                        <div id="demographic-checkboxes" class="checkbox-grid"></div>
+                    </div>
+
+                    <button class="btn-primary btn-large" onclick="saveConfiguration()">
+                        <i class="fas fa-check"></i> Save Configuration & Continue
+                    </button>
+                </div>
+            </section>
+
+            <section class="card" id="train-section" style="display: none;">
+                <div class="action-row">
+                    <button class="btn-secondary" onclick="goToStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+                </div>
+                <div class="card-header">
+                    <h2><i class="fas fa-brain"></i> Step 3: Train Machine Learning Model</h2>
+                    <p>Train a classifier to detect bias patterns</p>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="model-type"><i class="fas fa-project-diagram"></i> Model Type</label>
+                            <select id="model-type" class="form-control">
+                                <option value="random_forest">Random Forest</option>
+                                <option value="logistic_regression">Logistic Regression</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="test-size"><i class="fas fa-percentage"></i> Test Size</label>
+                            <select id="test-size" class="form-control">
+                                <option value="0.2">20%</option>
+                                <option value="0.3" selected>30%</option>
+                                <option value="0.4">40%</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary btn-large" onclick="trainModel()">
+                        <i class="fas fa-play"></i> Train Model
+                    </button>
+
+                    <div id="training-results" style="display: none;">
+                        <h3>Model Performance</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <h4>Training Set</h4>
+                                <div class="metric-item"><span>Accuracy:</span><strong id="train-accuracy">-</strong></div>
+                                <div class="metric-item"><span>Precision:</span><strong id="train-precision">-</strong></div>
+                                <div class="metric-item"><span>Recall:</span><strong id="train-recall">-</strong></div>
+                                <div class="metric-item"><span>F1 Score:</span><strong id="train-f1">-</strong></div>
+                            </div>
+                            <div class="metric-card">
+                                <h4>Test Set</h4>
+                                <div class="metric-item"><span>Accuracy:</span><strong id="test-accuracy">-</strong></div>
+                                <div class="metric-item"><span>Precision:</span><strong id="test-precision">-</strong></div>
+                                <div class="metric-item"><span>Recall:</span><strong id="test-recall">-</strong></div>
+                                <div class="metric-item"><span>F1 Score:</span><strong id="test-f1">-</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card" id="analyze-section" style="display: none;">
+                <div class="action-row">
+                    <button class="btn-secondary" onclick="goToStep(3)"><i class="fas fa-arrow-left"></i> Back</button>
+                </div>
+                <div class="card-header">
+                    <h2><i class="fas fa-chart-bar"></i> Step 4: Bias Analysis</h2>
+                    <p>Comprehensive bias detection and fairness evaluation</p>
+                </div>
+                <div class="card-body">
+                    <button class="btn-primary btn-large" onclick="analyzeBias()">
+                        <i class="fas fa-search"></i> Analyze Bias
+                    </button>
+
+                    <div id="analysis-results" style="display: none;">
+                        <div class="fairness-card">
+                            <h3>Overall Fairness Score</h3>
+                            <div class="score-display" id="fairness-score">0</div>
+                            <p class="score-label" id="score-label">-</p>
+                        </div>
+
+                        <div id="bias-charts"></div>
+
+                        <div class="recommendations-section">
+                            <h3><i class="fas fa-lightbulb"></i> Recommendations</h3>
+                            <div id="recommendations-list"></div>
+                        </div>
+
+                        <div style="margin-top: 2rem; text-align: center;">
+                            <button class="btn-primary btn-large" onclick="generateReport()">
+                                <i class="fas fa-file-download"></i> Generate Complete Report
+                            </button>
+                            <button class="btn-secondary btn-large" onclick="downloadLatestReport()">
+                                <i class="fas fa-download"></i> Download Latest Saved Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="loading-overlay" id="loading-overlay">
+        <div>
+            <div class="spinner"></div>
+            <p id="loading-text">Processing...</p>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <div class="modal" id="report-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-alt"></i> Comprehensive Analysis Report</h2>
+                <button class="modal-close" onclick="closeReportModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="report-content"></div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="downloadCurrentReportJson()">
+                    <i class="fas fa-download"></i> Download as JSON
+                </button>
+                <button class="btn-secondary" onclick="closeReportModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Step management state
+        let currentStep = 1;
+        let stateData = {
+            dataset: null,
+            targetColumn: null,
+            demographicColumns: [],
+            modelType: 'random_forest',
+            testSize: 0.3,
+            modelResults: null
+        };
+
+        // Initialize step navigation
+        function updateSteps() {
+            const steps = document.querySelectorAll('.step');
+            steps.forEach((step, index) => {
+                const stepNum = parseInt(step.dataset.step);
+                if (stepNum <= currentStep) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+
+            // Show/hide sections
+            document.querySelectorAll('.card').forEach(card => {
+                card.style.display = 'none';
+            });
+            document.getElementById(`step-${currentStep}-section`)?.style.display = 'block' || 
+            document.querySelectorAll('.card')[currentStep - 1].style.display = 'block';
+        }
+
+        function goToStep(stepNum) {
+            if (stepNum < currentStep) {
+                // Allow going back to previous steps
+                currentStep = stepNum;
+                updateSteps();
+                showToast(`Moved to Step ${stepNum}`, 'info');
+            } else if (stepNum === currentStep + 1 && validateCurrentStep()) {
+                // Allow progressing to next step
+                currentStep = stepNum;
+                updateSteps();
+                showToast(`Moved to Step ${stepNum}`, 'info');
+            } else if (stepNum > currentStep + 1) {
+                showToast('Please complete steps in order or use Back button', 'error');
+            }
+        }
+
+        function validateCurrentStep() {
+            switch(currentStep) {
+                case 1:
+                    return stateData.dataset !== null;
+                case 2:
+                    return stateData.targetColumn !== null && stateData.demographicColumns.length > 0;
+                case 3:
+                    return stateData.modelResults !== null;
+                default:
+                    return true;
+            }
+        }
+
+        // Navigation functions (to be implemented with your backend calls)
+        function saveConfiguration() {
+            stateData.targetColumn = document.getElementById('target-column').value;
+            stateData.demographicColumns = Array.from(document.querySelectorAll('#demographic-checkboxes input:checked')).map(cb => cb.value);
+            
+            if (!stateData.targetColumn || stateData.demographicColumns.length === 0) {
+                showToast('Please select target and demographic columns', 'error');
+                return;
+            }
+            
+            goToStep(3);
+        }
+
+        function trainModel() {
+            stateData.modelType = document.getElementById('model-type').value;
+            stateData.testSize = parseFloat(document.getElementById('test-size').value);
+            // Call your backend training API here
+            goToStep(4); // For demo purposes
+        }
+
+        function analyzeBias() {
+            // Call your backend analysis API here
+        }
+
+        // Utility functions
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.getElementById('toast-container').appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        function resetSystem() {
+            currentStep = 1;
+            stateData = {
+                dataset: null,
+                targetColumn: null,
+                demographicColumns: [],
+                modelType: 'random_forest',
+                testSize: 0.3,
+                modelResults: null
+            };
+            updateSteps();
+            showToast('System reset to initial state');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSteps();
+        });
+    </script>
+</body>
+</html>

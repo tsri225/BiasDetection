@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Step 3 — Train Model{% endblock %}
+{% block content %}
+
+<div class="progress-steps glass">
+    <div class="step done clickable" onclick="window.location='/step1'">
+        <div class="step-number"><i class="fas fa-check" style="font-size:.75rem"></i></div>
+        <div class="step-text">Upload Dataset</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step done clickable" onclick="window.location='/step2'">
+        <div class="step-number"><i class="fas fa-check" style="font-size:.75rem"></i></div>
+        <div class="step-text">Configure</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step active">
+        <div class="step-number">3</div>
+        <div class="step-text">Train Model</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step {% if train_metrics %}clickable{% endif %}" onclick="{% if train_metrics %}window.location='/step4'{% endif %}">
+        <div class="step-number">4</div>
+        <div class="step-text">Analyze Bias</div>
+    </div>
+</div>
+
+<div class="card premium-card fade-up">
+    <div class="card-header with-back">
+        <a href="/step2" class="btn-back"><i class="fas fa-arrow-left"></i> Back</a>
+        <div>
+            <h2><i class="fas fa-brain"></i> Step 3: Train Machine Learning Model</h2>
+            <p>Choose a model and train it before running fairness analysis.</p>
+        </div>
+    </div>
+
+    <div class="pill-row">
+        <div class="tag primary"><i class="fas fa-bullseye"></i> Target: {{ target_column }}</div>
+        {% for d in demographic_columns %}
+        <div class="tag"><i class="fas fa-users"></i> {{ d }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="model-type"><i class="fas fa-project-diagram"></i> Model Type</label>
+            <select id="model-type">
+                <option value="random_forest" {% if model_type=='random_forest' %}selected{% endif %}>Random Forest</option>
+                <option value="logistic_regression" {% if model_type=='logistic_regression' %}selected{% endif %}>Logistic Regression</option>
+                <option value="decision_tree" {% if model_type=='decision_tree' %}selected{% endif %}>Decision Tree</option>
+                <option value="svm" {% if model_type=='svm' %}selected{% endif %}>Support Vector Machine (SVM)</option>
+                <option value="knn" {% if model_type=='knn' %}selected{% endif %}>K-Nearest Neighbors (KNN)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="test-size"><i class="fas fa-percentage"></i> Test Split Size</label>
+            <select id="test-size">
+                <option value="0.2">20% test / 80% train</option>
+                <option value="0.3" selected>30% test / 70% train</option>
+                <option value="0.4">40% test / 60% train</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="action-row">
+        <a href="/step2" class="btn-reset btn-large">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <button class="btn-primary btn-large" onclick="trainModelRedirect()">
+            <i class="fas fa-play"></i> Train Model
+        </button>
+    </div>
+
+    {% if train_metrics %}
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <h4>Training Set</h4>
+            <div class="metric-item"><span>Accuracy</span><strong>{{ "%.2f"|format(train_metrics.accuracy * 100) }}%</strong></div>
+            <div class="metric-item"><span>Precision</span><strong>{{ "%.2f"|format(train_metrics.precision * 100) }}%</strong></div>
+            <div class="metric-item"><span>Recall</span><strong>{{ "%.2f"|format(train_metrics.recall * 100) }}%</strong></div>
+            <div class="metric-item"><span>F1 Score</span><strong>{{ "%.2f"|format(train_metrics.f1_score * 100) }}%</strong></div>
+        </div>
+
+        <div class="metric-card">
+            <h4>Test Set</h4>
+            <div class="metric-item"><span>Accuracy</span><strong>{{ "%.2f"|format(test_metrics.accuracy * 100) }}%</strong></div>
+            <div class="metric-item"><span>Precision</span><strong>{{ "%.2f"|format(test_metrics.precision * 100) }}%</strong></div>
+            <div class="metric-item"><span>Recall</span><strong>{{ "%.2f"|format(test_metrics.recall * 100) }}%</strong></div>
+            <div class="metric-item"><span>F1 Score</span><strong>{{ "%.2f"|format(test_metrics.f1_score * 100) }}%</strong></div>
+        </div>
+    </div>
+
+    <div class="action-row">
+        <a href="/step4" class="btn-secondary btn-large">
+            <i class="fas fa-arrow-right"></i> Continue to Bias Analysis
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

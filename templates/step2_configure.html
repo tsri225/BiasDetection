@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Step 2 — Configure{% endblock %}
+{% block content %}
+
+<div class="progress-steps glass">
+    <div class="step done clickable" onclick="window.location='/step1'">
+        <div class="step-number"><i class="fas fa-check" style="font-size:.75rem"></i></div>
+        <div class="step-text">Upload Dataset</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step active">
+        <div class="step-number">2</div>
+        <div class="step-text">Configure</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+        <div class="step-number">3</div>
+        <div class="step-text">Train Model</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+        <div class="step-number">4</div>
+        <div class="step-text">Analyze Bias</div>
+    </div>
+</div>
+
+<div class="card premium-card fade-up">
+    <div class="card-header with-back">
+        <a href="/step1" class="btn-back"><i class="fas fa-arrow-left"></i> Back</a>
+        <div>
+            <h2><i class="fas fa-sliders-h"></i> Step 2: Configure Analysis</h2>
+            <p>Select one target column and one or more demographic columns.</p>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="target-column"><i class="fas fa-bullseye"></i> Target Column</label>
+        <select id="target-column">
+            <option value="">Select target column</option>
+            {% for col in columns %}
+            <option value="{{ col }}" {% if selected_target == col %}selected{% endif %}>{{ col }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label><i class="fas fa-users"></i> Demographic Columns</label>
+        <div class="checkbox-grid">
+            {% for col in columns %}
+            <label class="checkbox-item">
+                <input type="checkbox" class="demo-check" value="{{ col }}" {% if col in selected_demographics %}checked{% endif %}>
+                <span>{{ col }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="action-row">
+        <a href="/step1" class="btn-reset btn-large">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <button class="btn-primary btn-large" onclick="saveConfigurationRedirect()">
+            <i class="fas fa-save"></i> Save Configuration
+        </button>
+    </div>
+</div>
+
+{% endblock %}

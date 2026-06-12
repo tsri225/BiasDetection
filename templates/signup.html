@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h2>Create account</h2>
+        <p>Create a new account to save and manage fairness reports.</p>
+
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="signupName"><i class="fas fa-user"></i> Full Name</label>
+                <input type="text" id="signupName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="signupEmail"><i class="fas fa-envelope"></i> Email</label>
+                <input type="email" id="signupEmail" required>
+            </div>
+
+            <div class="form-group">
+                <label for="signupPassword"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="signupPassword" required>
+            </div>
+
+            <div id="signupMessage" class="form-message"></div>
+
+            <button type="submit" class="btn-primary btn-full">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

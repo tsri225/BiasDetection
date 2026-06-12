@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}View Report{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .charts-section { margin-top: 2rem; }
+    .chart-card { 
+        background: white; 
+        padding: 20px; 
+        border-radius: 12px; 
+        margin-bottom: 2rem; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .chart-card h4 { color: #0f766e; margin-bottom: 15px; text-align: center; }
+    canvas { max-height: 400px; width: 100% !important; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="card premium-card">
+    <div class="card-header">
+        <h2><i class="fas fa-file-alt"></i> Saved Report Details</h2>
+        <p>Created on {{ report.created_at_display or 'Unknown Date' }}</p>
+    </div>
+
+    <div class="pill-row">
+        <div class="tag primary">
+            <i class="fas fa-brain"></i> 
+            {{ model_labels.get(report.model_type, report.model_type) if report.model_type else 'Unknown Model' }}
+        </div>
+        <div class="tag"><i class="fas fa-bullseye"></i> {{ report.target_column or 'N/A' }}</div>
+        
+        {% if report.demographic_columns %}
+            {% for d in report.demographic_columns %}
+            <div class="tag"><i class="fas fa-users"></i> {{ d }}</div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="fairness-card premium-score">
+        {% set fairness = report.get('fairness_metrics', {}) %}
+        <div class="score-display">
+            {{ "%.1f"|format(fairness.get("overall_fairness_score", 0)) }}
+        </div>
+        <div class="score-label">{{ fairness.get("overall_score_label", "No Data") }}</div>
+    </div>
+<div class="charts-section">
+    <h3><i class="fas fa-chart-bar"></i> Bias Analysis Visualization</h3>
+    <div id="charts-container">
+        {% for demo_col in report.demographic_columns %}
+            <div class="chart-card">
+                <h4>{{ demo_col|title }} Bias Comparison</h4>
+                <canvas id="chart-{{ demo_col }}"></canvas>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <h4>Training Metrics</h4>
+            {% if report.train_metrics %}
+                <div class="metric-item"><span>Accuracy</span><strong>{{ "%.2f"|format(report.train_metrics.get('accuracy', 0) * 100) }}%</strong></div>
+                <div class="metric-item"><span>Precision</span><strong>{{ "%.2f"|format(report.train_metrics.get('precision', 0) * 100) }}%</strong></div>
+                <div class="metric-item"><span>Recall</span><strong>{{ "%.2f"|format(report.train_metrics.get('recall', 0) * 100) }}%</strong></div>
+                <div class="metric-item"><span>F1 Score</span><strong>{{ "%.2f"|format(report.train_metrics.get('f1_score', 0) * 100) }}%</strong></div>
+            {% else %}
+                <p>No training data available.</p>
+            {% endif %}
+        </div>
+
+        <div class="metric-card">
+            <h4>Test Metrics</h4>
+            {% if report.test_metrics %}
+                <div class="metric-item"><span>Accuracy</span><strong>{{ "%.2f"|format(report.test_metrics.get('accuracy', 0) * 100) }}%</strong></div>
+                <div class="metric-item"><span>Precision</span><strong>{{ "%.2f"|format(report.test_metrics.get('precision', 0) * 100) }}%</strong></div>
+                <div class="metric-item"><span>Recall</span><strong>{{ "%.2f"|format(report.test_metrics.get('recall', 0) * 100) }}%</strong></div>
+                <div class="metric-item"><span>F1 Score</span><strong>{{ "%.2f"|format(report.test_metrics.get('f1_score', 0) * 100) }}%</strong></div>
+            {% else %}
+                <p>No test data available.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="recommendations-section">
+        <h3><i class="fas fa-lightbulb"></i> Recommendations</h3>
+        {% if report.recommendations %}
+            {% for rec in report.recommendations %}
+            <div class="rec-card {{ rec.severity|lower }}">
+                <div class="rec-badge {{ rec.severity|lower }}">{{ rec.severity|upper }}</div>
+                <div class="rec-message">{{ rec.message }}</div>
+                <ul class="rec-actions">
+                    {% for action in rec.get('actions', []) %}
+                    <li>{{ action }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No recommendations generated.</p>
+        {% endif %}
+    </div>
+
+    <div class="action-row">
+        <a class="btn-secondary" href="/reports">
+            <i class="fas fa-arrow-left"></i> Back to Reports
+        </a>
+        <a class="btn-primary" href="/api/reports/{{ report._id }}/download-pdf">
+            <i class="fas fa-file-pdf"></i> Download PDF
+        </a>
+        <button class="btn-danger" onclick="deleteReport('{{ report._id }}')">
+            <i class="fas fa-trash"></i> Delete Report
+        </button>
+    </div>
+</div>
+<script>
+    // Get the chart data passed from Flask
+    const allChartData = {{ report.chart_data | tojson }};
+
+    Object.keys(allChartData).forEach(col => {
+        const ctx = document.getElementById(`chart-${col}`).getContext('2d');
+        const data = allChartData[col];
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: [
+                    {
+                        label: 'Predicted Positive Rate (%)',
+                        data: data.predicted_positive_rate,
+                        backgroundColor: '#0f766e',
+                        borderRadius: 5
+                    },
+                    {
+                        label: 'Actual Positive Rate (%)',
+                        data: data.actual_positive_rate,
+                        backgroundColor: '#d4a017',
+                        borderRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        max: 100,
+                        title: { display: true, text: 'Rate (%)' }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+{% endblock %}

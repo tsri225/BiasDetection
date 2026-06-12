@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Step 1 — Upload Dataset{% endblock %}
+{% block content %}
+
+<div class="progress-steps glass">
+    <div class="step active">
+        <div class="step-number">1</div>
+        <div class="step-text">Upload Dataset</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+        <div class="step-number">2</div>
+        <div class="step-text">Configure</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+        <div class="step-number">3</div>
+        <div class="step-text">Train Model</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+        <div class="step-number">4</div>
+        <div class="step-text">Analyze Bias</div>
+    </div>
+</div>
+
+<div class="card premium-card fade-up">
+    <div class="card-header with-back">
+        <a href="/" class="btn-back"><i class="fas fa-arrow-left"></i> Back</a>
+        <div>
+            <h2><i class="fas fa-upload"></i> Step 1: Upload Dataset</h2>
+            <p>Upload a CSV file containing your dataset for bias analysis.</p>
+        </div>
+    </div>
+
+    <div class="upload-area premium-upload" id="upload-area" onclick="document.getElementById('file-input').click()">
+        <i class="fas fa-file-csv"></i>
+        <h3>Drop CSV file here or click to browse</h3>
+        <p class="file-info">Maximum file size: 16MB</p>
+        <input type="file" id="file-input" accept=".csv" hidden>
+    </div>
+
+    {% if stats %}
+    <div class="info-grid">
+        <div class="info-card">
+            <i class="fas fa-table"></i>
+            <h4>Total Rows</h4>
+            <p>{{ stats.total_rows }}</p>
+        </div>
+        <div class="info-card">
+            <i class="fas fa-columns"></i>
+            <h4>Total Columns</h4>
+            <p>{{ stats.total_columns }}</p>
+        </div>
+        <div class="info-card">
+            <i class="fas fa-chart-line"></i>
+            <h4>Numeric</h4>
+            <p>{{ stats.numeric_columns }}</p>
+        </div>
+        <div class="info-card">
+            <i class="fas fa-tags"></i>
+            <h4>Categorical</h4>
+            <p>{{ stats.categorical_columns }}</p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    {% for key in stats.sample_data[0].keys() %}
+                    <th>{{ key }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in stats.sample_data %}
+                <tr>
+                    {% for val in row.values() %}
+                    <td>{{ val }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="action-row">
+        <a href="/step2" class="btn-primary btn-large">
+            <i class="fas fa-arrow-right"></i> Continue to Configure
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

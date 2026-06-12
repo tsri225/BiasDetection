@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Home - ML Bias Detector{% endblock %}
+{% block content %}
+
+<div class="hero-grid">
+    <div class="hero-card main-hero">
+        <div class="eyebrow">Fairness · Explainability · Reporting</div>
+        <h1>Analyze bias in machine learning models with clarity.</h1>
+        <p class="hero-copy">
+            Upload a dataset, select target and demographic columns, train a model,
+            inspect fairness differences, and export polished downloadable reports.
+        </p>
+
+        <div class="hero-actions">
+            {% if user %}
+            <a href="/step1" class="btn-primary btn-large">
+                <i class="fas fa-arrow-right"></i> Start Analysis
+            </a>
+            <a href="/reports" class="btn-secondary btn-large">
+                <i class="fas fa-folder-open"></i> View Reports
+            </a>
+            {% else %}
+            <a href="/signup" class="btn-primary btn-large">
+                <i class="fas fa-user-plus"></i> Create Account
+            </a>
+            <a href="/signin" class="btn-secondary btn-large">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="hero-card">
+        <div class="section-label">Platform Flow</div>
+        <ul class="clean-list">
+            <li>Upload CSV dataset</li>
+            <li>Configure target and demographic fields</li>
+            <li>Train Random Forest, Logistic Regression, Decision Tree, SVM, or KNN</li>
+            <li>Analyze subgroup fairness visually</li>
+            <li>Save, view, delete, and download premium PDF reports</li>
+        </ul>
+    </div>
+</div>
+
+<div class="feature-grid">
+    <div class="feature-card">
+        <i class="fas fa-file-csv"></i>
+        <h3>Dataset Upload</h3>
+        <p>Fast CSV upload with preview and automatic schema summary.</p>
+    </div>
+    <div class="feature-card">
+        <i class="fas fa-brain"></i>
+        <h3>Model Training</h3>
+        <p>Train multiple classifiers with configurable train-test split.</p>
+    </div>
+    <div class="feature-card">
+        <i class="fas fa-chart-column"></i>
+        <h3>Fairness Metrics</h3>
+        <p>Compare predicted and actual outcomes across demographic groups.</p>
+    </div>
+    <div class="feature-card">
+        <i class="fas fa-file-pdf"></i>
+        <h3>Professional Reports</h3>
+        <p>Generate downloadable reports with charts, metrics, and recommendations.</p>
+    </div>
+</div>
+
+{% endblock %}
